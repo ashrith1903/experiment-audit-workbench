@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Experiment Audit Workbench</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --border: #2a2d3a;
+    --text: #e2e4ed;
+    --muted: #8b8fa8;
+    --accent: #5b7fff;
+    --warn: #f5a623;
+    --ok: #43c880;
+    --bad: #e05454;
+    --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif;
+    line-height: 1.6; padding: 2rem 1rem; }
+  .container { max-width: 900px; margin: 0 auto; }
+
+  .synthetic-banner {
+    background: #3a2000; border: 1px solid #c47800; border-radius: 6px;
+    padding: .6rem 1rem; margin-bottom: 1.5rem; font-size: .85rem; color: #f5a623;
+    text-align: center; letter-spacing: .03em;
+  }
+
+  h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -.02em; }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
+  .meta { margin-top: .6rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+  .meta span { background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: .2rem .6rem; font-size: .8rem; color: var(--muted); }
+
+  .section { background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.4rem; margin-top: 1.2rem; }
+  .section-title { font-size: 1rem; font-weight: 600; margin-bottom: .8rem;
+    display: flex; align-items: center; gap: .5rem; }
+  .badge { font-size: .72rem; padding: .15rem .5rem; border-radius: 999px;
+    font-weight: 600; letter-spacing: .04em; }
+  .badge-warn  { background: #3a2800; color: var(--warn); border: 1px solid #6a4000; }
+  .badge-ok    { background: #0d2a1a; color: var(--ok);   border: 1px solid #1a5030; }
+  .badge-obs   { background: #1a1a3a; color: #8888ff;     border: 1px solid #3030aa; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th { text-align: left; color: var(--muted); font-weight: 500;
+    border-bottom: 1px solid var(--border); padding: .5rem .6rem; }
+  td { padding: .45rem .6rem; border-bottom: 1px solid #1e2130; font-family: var(--mono); }
+  tr:last-child td { border-bottom: none; }
+
+  .metric-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .4rem; }
+  .metric-box { background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: .8rem 1.1rem; min-width: 140px; }
+  .metric-label { font-size: .75rem; color: var(--muted); text-transform: uppercase;
+    letter-spacing: .06em; }
+  .metric-value { font-size: 1.4rem; font-weight: 700; font-family: var(--mono); margin-top: .2rem; }
+  .metric-sub { font-size: .78rem; color: var(--muted); margin-top: .15rem; font-family: var(--mono); }
+
+  .ok   { color: var(--ok); }
+  .warn { color: var(--warn); }
+  .bad  { color: var(--bad); }
+
+  .ci { font-size: .82rem; color: var(--muted); font-family: var(--mono); }
+  .note-box { background: #12141e; border-left: 3px solid var(--border);
+    border-radius: 0 4px 4px 0; padding: .7rem 1rem; margin-top: .9rem;
+    font-size: .84rem; color: var(--muted); line-height: 1.5; }
+  .note-box.warn-note { border-left-color: var(--warn); }
+
+  .tier-row td:first-child { color: var(--muted); }
+  .tier-lift-pos { color: var(--ok); }
+  .tier-lift-neg { color: var(--bad); }
+
+  .verdict-box { border: 1px solid; border-radius: 8px; padding: 1.1rem 1.4rem;
+    margin-top: 1.2rem; }
+  .verdict-warn { border-color: #6a4000; background: #1e1200; }
+  .verdict-title { font-weight: 700; font-size: 1.05rem; margin-bottom: .5rem; }
+  .verdict-items { list-style: none; }
+  .verdict-items li { padding: .25rem 0; font-size: .88rem; color: var(--muted); }
+  .verdict-items li::before { content: '• '; color: var(--muted); }
+
+  .footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border);
+    font-size: .78rem; color: var(--muted); text-align: center; }
+
+  .prog-bar { background: var(--bg); border-radius: 999px; height: 6px;
+    margin-top: .4rem; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .prog-fill.ctrl { background: #4a90d9; }
+  .prog-fill.trt  { background: var(--ok); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="synthetic-banner">
+    ⚠ SYNTHETIC DATA — not real user behavior or business results. Ground truth is planted; results match by design.
+  </div>
+
+  <h1>Experiment Audit <span>Workbench</span></h1>
+  <p class="subtitle">Checkout Flow Redesign &nbsp;|&nbsp; 2024-03-01 → 2024-03-14 &nbsp;|&nbsp; SaaS Platform</p>
+  <div class="meta">
+    <span>Stakeholder: Product Analyst</span>
+    <span>Decision: Ship / Iterate / Hold</span>
+    <span>N = 2,000 users</span>
+    <span>Python + SQLite + NumPy</span>
+  </div>
+
+  <!-- SRM -->
+  <div class="section">
+    <div class="section-title">
+      [1] Sample Ratio Mismatch
+      <span class="badge badge-warn">⚠ SRM DETECTED</span>
+    </div>
+    <table>
+      <thead><tr><th>Variant</th><th>Observed</th><th>Expected</th><th>Δ</th></tr></thead>
+      <tbody>
+        <tr><td>control</td><td>878</td><td>1,000</td><td class="bad">−122</td></tr>
+        <tr><td>treatment</td><td>1,122</td><td>1,000</td><td class="warn">+122</td></tr>
+      </tbody>
+    </table>
+    <div class="note-box warn-note">
+      χ² = 29.77 &nbsp;|&nbsp; p = 4.87 × 10⁻⁸ &nbsp;|&nbsp; threshold = 0.001 (Kohavi et al.)<br>
+      Assignment bug: power users had 65% probability of treatment assignment.
+      This created pre-experiment imbalance in prior engagement (control mean = 1.94 purchases
+      vs treatment mean = 2.15). Effect estimates should be treated as directional only until the
+      bug is fixed and the experiment is re-run.
+    </div>
+  </div>
+
+  <!-- Funnel -->
+  <div class="section">
+    <div class="section-title">[2] Funnel Analysis</div>
+    <table>
+      <thead><tr><th>Variant</th><th>Users</th><th>Page View</th><th>Add to Cart</th><th>Checkout</th><th>Purchase</th></tr></thead>
+      <tbody>
+        <tr><td>control</td><td>878</td><td>100%</td><td>35.3%</td><td>25.3%</td><td class="ok">13.8%</td></tr>
+        <tr><td>treatment</td><td>1,122</td><td>100%</td><td>40.9%</td><td>28.2%</td><td class="ok">21.8%</td></tr>
+      </tbody>
+    </table>
+    <div class="note-box">
+      Treatment shows improvements at every funnel step. The lift is consistent from ATC through checkout,
+      not just at the bottom — this reduces the chance of an instrumentation artifact.
+    </div>
+  </div>
+
+  <!-- Primary Metric -->
+  <div class="section">
+    <div class="section-title">
+      [3] Primary Metric: Purchase Conversion Rate
+      <span class="badge badge-ok">SIGNIFICANT</span>
+    </div>
+    <div class="metric-row">
+      <div class="metric-box">
+        <div class="metric-label">Control CVR</div>
+        <div class="metric-value">13.8%</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Treatment CVR</div>
+        <div class="metric-value ok">21.8%</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Lift</div>
+        <div class="metric-value ok">+8.05 pp</div>
+        <div class="metric-sub">95% CI: [+4.73, +11.38]</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Adj. p-value</div>
+        <div class="metric-value ok">7.56e-06</div>
+        <div class="metric-sub">Holm-Bonferroni</div>
+      </div>
+    </div>
+    <div class="note-box">
+      Recovered lift of +8.05pp closely matches the planted ground truth of +8.0pp.
+      Multiple testing correction (Holm-Bonferroni over conversion + revenue) applied;
+      result remains significant at adj-p = 7.56 × 10⁻⁶.
+    </div>
+  </div>
+
+  <!-- CUPED -->
+  <div class="section">
+    <div class="section-title">[4] CUPED Variance Reduction</div>
+    <div class="metric-row">
+      <div class="metric-box">
+        <div class="metric-label">θ (covariate coeff)</div>
+        <div class="metric-value">0.0092</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Variance Reduced</div>
+        <div class="metric-value warn">0.9%</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">CUPED Lift</div>
+        <div class="metric-value ok">+7.86 pp</div>
+      </div>
+    </div>
+    <div class="note-box warn-note">
+      Covariate: pre-experiment purchases. Low θ indicates weak correlation with binary conversion
+      outcome — CUPED provides minimal variance reduction here (0.9%). CUPED's bias-free property
+      assumes covariate is independent of treatment; with SRM present, this assumption may be violated.
+      Treat CUPED result as directional confirmation, not a primary estimate.
+    </div>
+  </div>
+
+  <!-- Revenue -->
+  <div class="section">
+    <div class="section-title">
+      [5] Secondary Metric: Revenue per User
+      <span class="badge badge-ok">SIGNIFICANT</span>
+    </div>
+    <div class="metric-row">
+      <div class="metric-box">
+        <div class="metric-label">Control Rev/User</div>
+        <div class="metric-value">$6.00</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Treatment Rev/User</div>
+        <div class="metric-value ok">$9.53</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Lift</div>
+        <div class="metric-value ok">+$3.53</div>
+        <div class="metric-sub">Parametric CI: [+1.95, +5.12]</div>
+      </div>
+    </div>
+    <div class="note-box">
+      Bootstrap CI [+$1.91, +$5.07] closely tracks the parametric CI, validating the
+      Welch t-test result for this right-skewed revenue distribution.
+      Adj. p = 1.25 × 10⁻⁵ (Holm-Bonferroni).
+    </div>
+  </div>
+
+  <!-- Segments -->
+  <div class="section">
+    <div class="section-title">
+      [6] Segment Diagnostics
+      <span class="badge badge-warn">⚠ HETEROGENEOUS</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Tier</th><th>Control CVR</th><th>Treatment CVR</th><th>Lift</th><th>N (ctrl + trt)</th></tr>
+      </thead>
+      <tbody class="tier-row">
+        <tr>
+          <td>new</td><td>11.2%</td><td>22.2%</td>
+          <td class="tier-lift-pos">+11.0 pp</td><td>375 + 419</td>
+        </tr>
+        <tr>
+          <td>regular</td><td>12.8%</td><td>20.5%</td>
+          <td class="tier-lift-pos">+7.8 pp</td><td>392 + 478</td>
+        </tr>
+        <tr>
+          <td>power</td><td>26.1%</td><td>24.0%</td>
+          <td class="tier-lift-neg">−2.1 pp</td><td>111 + 225</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note-box warn-note">
+      Lift range = 13.1 pp across segments (flag threshold: 5 pp).
+      Power users show a negative lift (−2.1 pp), which contradicts the overall direction.
+      This is likely an artifact of the SRM — power users are over-represented in treatment
+      (225 vs 111), so the control arm's power-user baseline is small and noisy.
+      Do not make segment-specific ship decisions without resolving SRM first.
+    </div>
+  </div>
+
+  <!-- Pre-experiment balance -->
+  <div class="section">
+    <div class="section-title">
+      [7] Pre-Experiment Covariate Balance
+      <span class="badge badge-warn">⚠ IMBALANCED</span>
+    </div>
+    <div class="metric-row">
+      <div class="metric-box">
+        <div class="metric-label">Control Mean (prior)</div>
+        <div class="metric-value">1.94</div>
+        <div class="metric-sub">pre-exp purchases</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Treatment Mean (prior)</div>
+        <div class="metric-value warn">2.15</div>
+        <div class="metric-sub">pre-exp purchases</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">t-test p-value</div>
+        <div class="metric-value warn">0.038</div>
+      </div>
+    </div>
+    <div class="note-box warn-note">
+      Significant imbalance in pre-experiment engagement (p = 0.038).
+      Treatment arm has higher prior purchases because power users (who have more historical
+      purchases) were disproportionately assigned to treatment. This confirms the SRM finding
+      through a second independent check.
+    </div>
+  </div>
+
+  <!-- Observational -->
+  <div class="section">
+    <div class="section-title">
+      [8] Observational Comparisons
+      <span class="badge badge-obs">OBSERVATIONAL ONLY</span>
+    </div>
+    <table>
+      <thead><tr><th>Tier (control arm only)</th><th>Conversion Rate</th><th>Purchasers / Users</th></tr></thead>
+      <tbody>
+        <tr><td>new</td><td>11.2%</td><td>42 / 375</td></tr>
+        <tr><td>regular</td><td>12.8%</td><td>50 / 392</td></tr>
+        <tr><td>power</td><td>26.1%</td><td>29 / 111</td></tr>
+      </tbody>
+    </table>
+    <div class="note-box">
+      ⚠ These are associational, not causal. The 2.3× gap between power and new users
+      reflects self-selection — power users are higher-intent buyers regardless of which
+      checkout flow they see. This section demonstrates why observational comparisons
+      should never be confused with experiment effect estimates.
+    </div>
+  </div>
+
+  <!-- Verdict -->
+  <div class="verdict-box verdict-warn">
+    <div class="verdict-title warn">⚠ Verdict: Do Not Ship Based on These Results</div>
+    <ul class="verdict-items">
+      <li>SRM confirmed at p = 4.87 × 10⁻⁸ — assignment mechanism is compromised.</li>
+      <li>Direction of effect is consistent (+8pp lift, revenue positive), but causal interpretation is unreliable.</li>
+      <li>Heterogeneous effects across segments — power users show negative lift, likely an SRM artifact.</li>
+      <li>Pre-experiment covariate imbalance independently confirms the SRM.</li>
+      <li>Action: Fix cookie-based assignment bug, re-run for 14 days, re-audit with this workbench.</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    104 tests passing &nbsp;|&nbsp; Ground truth: +8.0pp planted, SRM planted=True, recovered +8.05pp &nbsp;|&nbsp;
+    Python 3 · SQLite · NumPy · no scipy required &nbsp;|&nbsp; ⚠ SYNTHETIC DATA
+  </div>
+
+</div>
+</body>
+</html>

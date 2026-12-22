@@ -1,0 +1,10 @@
+[project]
+name = "experiment-audit-workbench"
+version = "0.1.0"
+description = "A/B experiment audit: SRM, CUPED, CIs, funnels, segment diagnostics. Synthetic data."
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0", "pandas>=2.0"]
+
+[project.optional-dependencies]
+enhanced = ["scipy>=1.10"]  # enables exact p-values; workbench uses numpy approximations without it
+dev = ["pytest>=7.0"]
